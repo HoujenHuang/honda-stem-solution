@@ -1,0 +1,304 @@
+* {
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: white;
+  color: black;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header h1 {
+  font-size: 24px;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.badge {
+  display: inline-block;
+  font-weight: bold;
+}
+
+.badge.ai {
+  color: steelblue;
+}
+
+.badge.human {
+  color: mediumseagreen;
+}
+
+.badge.offline {
+  color: indianred;
+}
+
+.persona-panel {
+  border: 1px solid gray;
+  border-radius: 5px;
+  padding: 5px;
+  margin-bottom: 5px;
+}
+
+.persona-panel summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.persona-controls {
+  display: flex;
+  flex-direction: column;
+  margin-top: 5px;
+}
+
+.persona-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.chat-box {
+  height: calc(100vh - 175px);
+  padding: 10px;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  border: 1px solid gray;
+  border-radius: 5px;
+  margin-bottom: 5px;
+}
+
+.msg {
+  margin-bottom: 10px;
+  padding: 5px;
+  border-radius: 5px;
+  max-width: 85%;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.msg-meta {
+  font-size: 10px;
+  font-weight: bold;
+  margin-bottom: 5px;
+  color: gray;
+}
+
+.msg.user {
+  margin-left: auto;
+  background: steelblue;
+  color: white;
+}
+
+.msg.user .msg-meta {
+  color: white;
+}
+
+.msg.ai {
+  background: gainsboro;
+}
+
+.msg.ai.thinking {
+  font-style: italic;
+  opacity: 0.85;
+}
+
+.msg.ai.error-msg {
+  color: red;
+}
+
+.msg.human {
+  background: mediumseagreen;
+  color: black;
+}
+
+.msg.human .msg-meta {
+  color: black;
+}
+
+.msg.system {
+  max-width: 100%;
+  text-align: center;
+  color: mediumseagreen;
+}
+
+.msg-body p {
+  margin: 0 0 5px 0;
+}
+
+.msg-body p:last-child {
+  margin-bottom: 0;
+}
+
+.msg-body h1,
+.msg-body h2,
+.msg-body h3 {
+  margin: 5px 0;
+  font-size: 15px;
+}
+
+.msg-body ul,
+.msg-body ol {
+  margin: 5px;
+  padding-left: 20px;
+}
+
+.msg-body li {
+  margin-bottom: 3px;
+}
+
+.msg-body code {
+  padding: 5px;
+  border-radius: 5px;
+  font-family: monospace;
+}
+
+.msg-body pre {
+  padding: 5px;
+  border-radius: 5px;
+  overflow-x: auto;
+  margin: 5px 0;
+}
+
+.msg-body pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.msg-body a {
+  color: darkslateblue;
+  text-decoration: underline;
+}
+
+.msg.user .msg-body a {
+  color: darkslateblue;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+input[type="text"],
+input[type="password"],
+textarea {
+  padding: 5px;
+  border: 1px solid gray;
+  border-radius: 5px;
+}
+
+select {
+  font-size: 16px;
+  border: none;
+}
+
+textarea {
+  width: 100%;
+  resize: none;
+}
+
+.controls input[type="text"] {
+  flex: 1;
+  min-width: 200px;
+}
+
+button {
+  padding: 5px;
+  border: none;
+  border-radius: 5px;
+  background: gray;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  background: black;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.secondary {
+  background: gainsboro;
+  color: black;
+}
+
+button.secondary:hover {
+  background: gray;
+}
+
+button.available-on {
+  background: mediumseagreen;
+}
+
+button.available-off {
+  background: indianred;
+}
+
+button.danger {
+  background: indianred;
+}
+
+.panel {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid gray;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 5px;
+}
+
+th,
+td {
+  border: 1px solid gray;
+  padding: 8px;
+  text-align: left;
+}
+
+th {
+  background: gainsboro;
+}
+
+.hidden {
+  display: none;
+}
+
+.login-form {
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.error-text {
+  color: indianred;
+  margin-top: 5px;
+}
+
+.chat-card {
+  border: 1px solid gray;
+  border-radius: 5px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.chat-card .chat-box {
+  height: 240px;
+}

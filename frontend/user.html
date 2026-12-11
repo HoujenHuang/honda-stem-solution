@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Honda STEM Solution | User Panel</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="header">
+      <h1>Honda STEM Solution | User Panel</h1>
+      <div class="badges">
+        <span id="modeBadge" class="badge ai">Connecting...</span> | <span id="availabilityBadge" class="badge offline">...</span>
+      </div>
+    </div>
+
+    <details class="persona-panel">
+      <summary>AI System Instructions (How the AI Talks)</summary>
+      <div class="persona-controls">
+        <div class="persona-row">
+          <label for="tonePreset">Preset:</label>
+          <select id="tonePreset">
+            <option value="">Default</option>
+            <option value="You are a Tech-Priest of the Adeptus Mechanicus. Speak with a formal, Ecclesiarchal tone">Tech-Priest</option>
+            <option value="custom">Custom...</option>
+          </select>
+        </div>
+        <textarea id="systemPromptInput" rows="2" maxlength="400" placeholder="Optional custom instructions for how the AI should talk (max 400 chars)..."></textarea>
+      </div>
+    </details>
+
+    <div id="chatBox" class="chat-box"></div>
+
+    <form id="chatForm" class="controls">
+      <input id="messageInput" type="text" placeholder="Ask about Honda vehicles, book a meeting, things like that" autocomplete="off" required>
+      <button id="sendBtn" type="submit">Send</button>
+      <button id="humanBtn" type="button" class="secondary">Talk to a Real Human</button>
+      <button id="endHumanBtn" type="button" class="danger hidden">End Human Chat</button>
+      <button id="newChatBtn" type="button" class="secondary">New Chat</button>
+    </form>
+
+    <div id="errorBox" class="error-text"></div>
+
+    <script src="user.js">
+  </body>
+</html>

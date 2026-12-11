@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Honda STEM Solution | Admin Portal</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>Honda STEM Solution | Admin Portal</h1>
+        <div class="badges">
+          <span id="connBadge" class="badge ai">Connecting...</span>
+          <div id="adminHeaderBadges" class="badges hidden"> | <span id="adminNameBadge" class="badge ai"></span> | <span id="activeChatsBadge" class="badge">Active Chats: 0</span>
+            <button id="logoutBtn" type="button" class="secondary">Logout</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="loginView">
+        <h2>Admin Login</h2>
+        <form id="loginForm" class="login-form">
+          <input id="usernameInput" type="text" placeholder="Username" autocomplete="username" required>
+          <input id="passwordInput" type="password" placeholder="Password" autocomplete="current-password" required>
+          <button id="loginBtn" type="submit">Sign In</button>
+        </form>
+        <div id="loginError" class="error-text"></div>
+      </div>
+
+      <div id="dashboardView" class="hidden">
+        <div class="controls">
+          <button id="availabilityBtn" type="button" class="available-off"> Status: UNAVAILABLE (Click to Go Available) </button>
+          <button id="refreshBtn" type="button" class="secondary">Refresh Dashboard</button>
+        </div>
+
+        <div id="dashError" class="error-text"></div>
+        <div class="panel">
+          <h2>Assigned Live Customer Chats</h2>
+          <div id="chatsContainer">Nothing yet</div>
+        </div>
+
+        <div class="panel">
+          <h2>Future Scheduled Meetings</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Customer</th>
+                <th>Contact</th>
+                <th>Vehicle</th>
+                <th>Notes</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="meetingsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script src="admin.js"></script>
+  </body>
+</html>
