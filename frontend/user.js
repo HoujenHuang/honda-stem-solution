@@ -440,9 +440,12 @@ async function requestHumanHandoff() {
 
 async function endHumanChat() {
   if (!sessionReady) return;
+  if (!window.confirm("End your chat with the human specialist and return to the AI assistant?")) {
+    return;
+  }
   setError("");
   try {
-    const res = await fetchBackendStatus(`${apiBase}/api/chat/end`, {
+    const res = await fetchWithTimeout(`${apiBase}/api/chat/end`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -514,6 +517,9 @@ chatForm.addEventListener("submit", (e) => {
 humanBtn.addEventListener("click", requestHumanHandoff);
 endHumanBtn.addEventListener("click", endHumanChat);
 newChatBtn.addEventListener("click", async () => {
+  if (!window.confirm("Start a new chat? Your current conversation will be cleared.")) {
+    return;
+  }
   await initSession(true);
   scheduleNextPoll();
 });
