@@ -1,4 +1,4 @@
-const GATEWAY = "d33m8d2luw6c6z.cloudfront.net";
+const GATEWAY = "example.com";
 const TOKEN_KEY = "dealership_admin_token";
 const THEME_KEY = "dealership_theme";
 
