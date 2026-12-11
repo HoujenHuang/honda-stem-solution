@@ -42,9 +42,21 @@
 
         <div class="panel">
           <h2>Future Scheduled Meetings</h2>
+          <form id="meetingForm" class="controls" style="margin-bottom: 12px;">
+            <input id="meetingEditId" type="hidden">
+            <input id="meetingCustomer" type="text" placeholder="Customer Name" required>
+            <input id="meetingContact" type="text" placeholder="Phone or Email" required>
+            <input id="meetingVehicle" type="text" placeholder="Honda/Acura Model" required>
+            <input id="meetingDate" type="date" required>
+            <input id="meetingTime" type="text" placeholder="Time (e.g. 2:30 PM)" required>
+            <input id="meetingNotes" type="text" placeholder="Notes (optional)">
+            <button id="meetingSaveBtn" type="submit">Add Meeting</button>
+            <button id="meetingCancelEditBtn" type="button" class="secondary hidden">Cancel Edit</button>
+          </form>
           <table>
             <thead>
               <tr>
+                <th>ID</th>
                 <th>Date</th>
                 <th>Time</th>
                 <th>Customer</th>
