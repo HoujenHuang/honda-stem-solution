@@ -1,4 +1,4 @@
-const GATEWAY = "d33m8d2luw6c6z.cloudfront.net";
+const GATEWAY = "example.com";
 const SESSION_STORAGE_KEY = "dealership_user_session_id";
 const SYSTEM_PROMPT_KEY = "dealership_system_prompt";
 
