@@ -1,5 +1,16 @@
 const GATEWAY = "example.com";
 const TOKEN_KEY = "dealership_admin_token";
+const meetingForm = document.getElementById("meetingForm");
+const meetingEditId = document.getElementById("meetingEditId");
+const meetingCustomer = document.getElementById("meetingCustomer");
+const meetingContact = document.getElementById("meetingContact");
+const meetingVehicle = document.getElementById("meetingVehicle");
+const meetingDate = document.getElementById("meetingDate");
+const meetingTime = document.getElementById("meetingTime");
+const meetingNotes = document.getElementById("meetingNotes");
+const meetingSaveBtn = document.getElementById("meetingSaveBtn");
+const meetingCancelEditBtn = document.getElementById("meetingCancelEditBtn");
+
 const THEME_KEY = "dealership_theme";
 
 function resolveApiBase(gateway) {
@@ -234,7 +245,7 @@ function showLogin(msg = "") {
   lastDashboardVersion = 0;
   lastMeetingsSignature = "";
   activeChatCount = 0;
-  sessionStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(TOKEN_KEY);
   stopPolling();
   loginView.classList.remove("hidden");
   dashboardView.classList.add("hidden");
@@ -242,11 +253,34 @@ function showLogin(msg = "") {
   loginError.textContent = msg;
 }
 
-function showDashboard() {
+async function syncAdminPresence(online, closeActiveChats = false, keepalive = false) {
+  if (!authToken) return;
+  try {
+    const res = await fetch(`${apiBase}/api/admin/presence`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${authToken}`
+      },
+      body: JSON.stringify({
+        online,
+        closeActiveChats
+      }),
+      keepalive
+    });
+    if (res.status === 401 && online) {
+      showLogin("Session expired. Please sign in again.");
+    }
+  } catch (_) {}
+}
+
+async function showDashboard() {
   loginView.classList.add("hidden");
   dashboardView.classList.remove("hidden");
   adminHeaderBadges.classList.remove("hidden");
-  fetchDashboard(true).then(scheduleNextPoll);
+  await syncAdminPresence(true, true);
+  await fetchDashboard(true);
+  scheduleNextPoll();
 }
 
 function renderAvailability(me) {
@@ -261,6 +295,26 @@ function renderAvailability(me) {
   }
 }
 
+function resetMeetingForm() {
+  meetingEditId.value = "";
+  meetingForm.reset();
+  meetingSaveBtn.textContent = "Add Meeting";
+  meetingCancelEditBtn.classList.add("hidden");
+}
+
+function startEditMeeting(m) {
+  meetingEditId.value = m.id;
+  meetingCustomer.value = m.customerName;
+  meetingContact.value = m.contact;
+  meetingVehicle.value = m.vehicleModel;
+  meetingDate.value = m.date;
+  meetingTime.value = m.time;
+  meetingNotes.value = m.notes || "";
+  meetingSaveBtn.textContent = `Save #${m.id}`;
+  meetingCancelEditBtn.classList.remove("hidden");
+  meetingCustomer.focus();
+}
+
 function renderMeetings(meetings) {
   const sig = JSON.stringify(meetings);
   if (sig === lastMeetingsSignature) return;
@@ -270,7 +324,7 @@ function renderMeetings(meetings) {
   if (!meetings.length) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
-    cell.colSpan = 8;
+    cell.colSpan = 9;
     cell.textContent = "No future meetings scheduled.";
     row.appendChild(cell);
     meetingsBody.appendChild(row);
@@ -279,7 +333,7 @@ function renderMeetings(meetings) {
 
   for (const m of meetings) {
     const row = document.createElement("tr");
-    const fields = [m.date, m.time, m.customerName, m.contact, m.vehicleModel, m.notes || "-", m.status];
+    const fields = [m.id, m.date, m.time, m.customerName, m.contact, m.vehicleModel, m.notes || "-", m.status];
     for (const val of fields) {
       const td = document.createElement("td");
       td.textContent = val;
@@ -287,20 +341,27 @@ function renderMeetings(meetings) {
     }
 
     const actionTd = document.createElement("td");
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "secondary";
+    editBtn.textContent = "Edit";
+    editBtn.style.marginRight = "6px";
+    editBtn.addEventListener("click", () => startEditMeeting(m));
+
     const completeBtn = document.createElement("button");
     completeBtn.type = "button";
     completeBtn.textContent = "Complete";
     completeBtn.style.marginRight = "6px";
-    completeBtn.disabled = m.status === "completed";
     completeBtn.addEventListener("click", () => updateMeetingStatus(m.id, "completed", completeBtn));
 
     const cancelBtn = document.createElement("button");
     cancelBtn.type = "button";
     cancelBtn.className = "danger";
     cancelBtn.textContent = "Cancel";
-    cancelBtn.disabled = m.status === "cancelled";
     cancelBtn.addEventListener("click", () => updateMeetingStatus(m.id, "cancelled", cancelBtn));
 
+    actionTd.appendChild(editBtn);
     actionTd.appendChild(completeBtn);
     actionTd.appendChild(cancelBtn);
     row.appendChild(actionTd);
@@ -571,6 +632,9 @@ async function sendAdminReply(sessionId, text, box, inputEl, sendBtn) {
 }
 
 async function endAdminChat(sessionId, btnEl) {
+  if (!window.confirm("End this conversation with the customer? They will be returned to the AI assistant.")) {
+    return;
+  }
   dashError.textContent = "";
   if (btnEl) btnEl.disabled = true;
   try {
@@ -604,6 +668,10 @@ async function endAdminChat(sessionId, btnEl) {
 }
 
 async function updateMeetingStatus(meetingId, status, btnEl) {
+  const actionLabel = status === "completed" ? "complete" : "cancel";
+  if (!window.confirm(`Warning: This will ${actionLabel} meeting #${meetingId} and permanently remove it from scheduled meetings. Continue?`)) {
+    return;
+  }
   dashError.textContent = "";
   if (btnEl) btnEl.disabled = true;
   try {
@@ -629,6 +697,7 @@ async function updateMeetingStatus(meetingId, status, btnEl) {
       return;
     }
     if (!res.ok) throw new Error(data.error || "Failed to update meeting");
+    if (meetingEditId.value === meetingId) resetMeetingForm();
     await fetchDashboard(true);
   } catch (err) {
     dashError.textContent = err.message;
@@ -637,11 +706,58 @@ async function updateMeetingStatus(meetingId, status, btnEl) {
   }
 }
 
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) {
-    stopPolling();
-  } else if (authToken) {
-    fetchDashboard(false).then(scheduleNextPoll);
+meetingForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  dashError.textContent = "";
+  meetingSaveBtn.disabled = true;
+  const editId = meetingEditId.value.trim();
+  const endpoint = editId ? "/api/admin/meetings/update" : "/api/admin/meetings";
+  const payload = {
+    ...(editId ? {
+      meetingId: editId
+    } : {}),
+    customerName: meetingCustomer.value.trim(),
+    contact: meetingContact.value.trim(),
+    vehicleModel: meetingVehicle.value.trim(),
+    date: meetingDate.value,
+    time: meetingTime.value.trim(),
+    notes: meetingNotes.value.trim()
+  };
+
+  try {
+    const {
+      res,
+      data
+    } = await fetchJsonSafe(
+      `${apiBase}${endpoint}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${authToken}`
+        },
+        body: JSON.stringify(payload)
+      },
+      10000
+    );
+    if (res.status === 401) {
+      showLogin("Session expired. Please sign in again.");
+      return;
+    }
+    if (!res.ok) throw new Error(data.error || "Failed to save meeting");
+    resetMeetingForm();
+    await fetchDashboard(true);
+  } catch (err) {
+    dashError.textContent = err.message;
+  } finally {
+    meetingSaveBtn.disabled = false;
+  }
+});
+
+meetingCancelEditBtn.addEventListener("click", resetMeetingForm);
+
+window.addEventListener("pagehide", () => {
+  if (authToken) {
+    syncAdminPresence(false, true, true);
   }
 });
 
@@ -669,9 +785,9 @@ loginForm.addEventListener("submit", async (e) => {
     if (!res.ok) throw new Error(data.error || "Login failed");
     setConnStatus(true, "Backend: Online");
     authToken = data.token;
-    sessionStorage.setItem(TOKEN_KEY, authToken);
+    localStorage.setItem(TOKEN_KEY, authToken);
     passwordInput.value = "";
-    showDashboard();
+    await showDashboard();
   } catch (err) {
     loginError.textContent = err.message;
   } finally {
@@ -679,11 +795,10 @@ loginForm.addEventListener("submit", async (e) => {
   }
 });
 
-availabilityBtn.addEventListener("click", toggleAvailability);
-refreshBtn.addEventListener("click", () => fetchDashboard(true));
 logoutBtn.addEventListener("click", async () => {
+  await syncAdminPresence(false, true, false);
   try {
-    await fetchBackendStatus(
+    await fetchWithTimeout(
       `${apiBase}/api/logout`, {
         method: "POST",
         headers: {
